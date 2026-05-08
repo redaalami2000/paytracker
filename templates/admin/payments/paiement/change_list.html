@@ -1,0 +1,19 @@
+{% extends "admin/change_list.html" %}
+
+{% block result_list %}
+    <div class="results" style="margin-bottom: 20px;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <tr style="background-color: #f8f9fa; border-bottom: 2px solid #dee2e6;">
+                <th style="padding: 10px; text-align: left;">Total Transactions</th>
+                <th style="padding: 10px; text-align: left;">Total Validé</th>
+                <th style="padding: 10px; text-align: left;">Total En attente</th>
+            </tr>
+            <tr>
+                <td style="padding: 10px; font-weight: bold;">{{ summary.total }} MAD</td>
+                <td style="padding: 10px; font-weight: bold; color: green;">{{ summary.total_valide }} MAD</td>
+                <td style="padding: 10px; font-weight: bold; color: orange;">{{ summary.total_attente }} MAD</td>
+            </tr>
+        </table>
+    </div>
+    {{ block.super }}
+{% endblock %}

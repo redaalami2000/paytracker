@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2 class="fw-bold mb-0">My Payment History</h2>
+        <p class="text-muted">A record of all your past and pending payments.</p>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'payment_summary' %}" class="btn btn-primary fw-bold px-4 py-2 shadow-sm">View Summary</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3">Date</th>
+                        <th class="px-4 py-3">Amount</th>
+                        <th class="px-4 py-3">Method</th>
+                        <th class="px-4 py-3">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements %}
+                    <tr>
+                        <td class="px-4">{{ p.date_paiement|date:"d M Y" }}</td>
+                        <td class="px-4 fw-bold">{{ p.montant }} MAD</td>
+                        <td class="px-4">
+                            <span class="badge bg-secondary rounded-pill">{{ p.methode_paiement.libelle|default:"-" }}</span>
+                        </td>
+                        <td class="px-4">
+                            {% if p.statut == 'valide' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">Validé</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">En attente</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center py-5 text-muted">
+                            <h5 class="fw-light">You have no recorded payments.</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

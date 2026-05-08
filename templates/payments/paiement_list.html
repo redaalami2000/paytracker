@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2 class="fw-bold mb-0">Transactions Management</h2>
+    </div>
+    <div class="col-md-6 text-md-end mt-3 mt-md-0">
+        <a href="{% url 'paiement_create' %}" class="btn btn-primary fw-bold px-4 py-2 shadow-sm">+ New Payment</a>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-body bg-light rounded">
+        <form method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label text-muted fw-bold small text-uppercase">Client Name</label>
+                {{ form.client_name }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted fw-bold small text-uppercase">Method</label>
+                {{ form.methode_paiement }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted fw-bold small text-uppercase">From</label>
+                {{ form.date_from }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted fw-bold small text-uppercase">To</label>
+                {{ form.date_to }}
+            </div>
+            <div class="col-md-2">
+                <label class="form-label text-muted fw-bold small text-uppercase">Status</label>
+                {{ form.statut }}
+            </div>
+            <div class="col-md-1">
+                <button type="submit" class="btn btn-secondary w-100 fw-bold">Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="alert alert-info border-0 shadow-sm d-flex justify-content-between align-items-center py-3 px-4 mb-4">
+    <span class="fw-bold text-uppercase small"><i class="me-2">📊</i> Total for selected period:</span>
+    <span class="h4 mb-0 fw-bold">{{ filtered_total }} MAD</span>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th class="px-4 py-3">Date</th>
+                        <th class="px-4 py-3">Client</th>
+                        <th class="px-4 py-3 text-end">Amount</th>
+                        <th class="px-4 py-3">Method</th>
+                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3 text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in paiements %}
+                    <tr>
+                        <td class="px-4">{{ p.date_paiement|date:"d M Y" }}</td>
+                        <td class="px-4 fw-bold text-primary">{{ p.client }}</td>
+                        <td class="px-4 text-end fw-bold {% if p.montant > 5000 %}text-danger{% elif p.montant > 1000 %}text-success{% endif %}">
+                            {{ p.montant }} MAD
+                        </td>
+                        <td class="px-4">
+                            {% if p.methode_paiement.libelle == 'Virement' %}
+                                <span class="badge bg-info text-dark rounded-pill">{{ p.methode_paiement.libelle }}</span>
+                            {% elif p.methode_paiement.libelle == 'Espèces' %}
+                                <span class="badge bg-dark rounded-pill">{{ p.methode_paiement.libelle }}</span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill">{{ p.methode_paiement.libelle|default:"-" }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4">
+                            {% if p.statut == 'valide' %}
+                                <span class="badge bg-success rounded-pill px-3 py-2">Validé</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark rounded-pill px-3 py-2">En attente</span>
+                            {% endif %}
+                        </td>
+                        <td class="px-4 text-end">
+                            <a href="{% url 'paiement_update' p.pk %}" class="btn btn-sm btn-outline-primary fw-bold">Edit</a>
+                            <a href="{% url 'paiement_delete' p.pk %}" class="btn btn-sm btn-outline-danger fw-bold ms-1">Delete</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <h5 class="fw-light">No transactions found matching your criteria.</h5>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

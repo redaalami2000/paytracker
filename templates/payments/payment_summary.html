@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow border-0 mt-4">
+            <div class="card-header bg-primary text-white py-4 text-center">
+                <h3 class="mb-0 fw-bold">Payment Summary</h3>
+                <p class="mb-0 opacity-75">Generated on {% now "F j, Y" %}</p>
+            </div>
+            <div class="card-body p-5">
+                <div class="row mb-4">
+                    <div class="col-sm-6">
+                        <h6 class="text-uppercase text-muted fw-bold">Client</h6>
+                        <h5 class="fw-bold">{{ client|default:user.username }}</h5>
+                        <p class="text-muted mb-0">{{ user.email }}</p>
+                    </div>
+                    <div class="col-sm-6 text-sm-end mt-4 mt-sm-0">
+                        <h6 class="text-uppercase text-muted fw-bold">Total Processed</h6>
+                        <h2 class="fw-bold text-success">{{ total|default:"0.00" }} MAD</h2>
+                    </div>
+                </div>
+
+                <hr class="my-4">
+
+                <h6 class="text-uppercase text-muted fw-bold mb-3">Transaction Breakdown</h6>
+                <div class="table-responsive">
+                    <table class="table table-borderless align-middle">
+                        <thead class="border-bottom">
+                            <tr>
+                                <th>Date</th>
+                                <th>Method</th>
+                                <th>Status</th>
+                                <th class="text-end">Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in paiements %}
+                            <tr>
+                                <td>{{ p.date_paiement|date:"d/m/Y" }}</td>
+                                <td>{{ p.methode_paiement.libelle|default:"-" }}</td>
+                                <td>
+                                    {% if p.statut == 'valide' %}
+                                        <span class="text-success fw-bold">Validé</span>
+                                    {% else %}
+                                        <span class="text-warning fw-bold">En attente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end fw-bold">{{ p.montant }} MAD</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-3">No transactions to show.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                        <tfoot class="border-top">
+                            <tr>
+                                <td colspan="3" class="text-end fw-bold py-3">Total:</td>
+                                <td class="text-end fw-bold py-3 fs-5">{{ total|default:"0.00" }} MAD</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <div class="text-center mt-5 d-print-none">
+                    <button onclick="window.print()" class="btn btn-primary px-4 py-2 fw-bold shadow-sm">
+                        🖨️ Print Summary
+                    </button>
+                    <a href="{% url 'client_history' %}" class="btn btn-light px-4 py-2 fw-bold ms-2">
+                        Back to History
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        body { background-color: white; }
+        .navbar, .alert { display: none !important; }
+        .card { box-shadow: none !important; border: none !important; }
+        .card-header { background-color: #f8f9fa !important; color: #000 !important; border-bottom: 2px solid #000; }
+    }
+</style>
+{% endblock %}
